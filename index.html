@@ -3,15 +3,206 @@
   <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>尾牙競選投影 - 候選人#2 AI友愛大聯盟</title>
-    <link rel="stylesheet" href="styles.css">
+      <title>候選人#2 AI友愛大聯盟 - 尾牙競選投影</title>
+    <style>
+          * { margin: 0; padding: 0; box-sizing: border-box; }
+          body { background: #000000; font-family: 'Arial', sans-serif; overflow: hidden; }
+          #app { width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center; }
+          .page { width: 100%; height: 100%; display: none; justify-content: center; align-items: center; position: absolute; top: 0; left: 0; }
+          .page.active { display: flex; }
+
+          /* Page 1: Terminal */
+          .terminal { border: 3px solid #00FF00; border-radius: 8px; padding: 20px; background: #000000; box-shadow: 0 0 20px rgba(0,255,0,0.3); }
+          .terminal .header { border-bottom: 2px solid #00FF00; padding-bottom: 10px; margin-bottom: 15px; }
+          .terminal .user { color: #00FF00; font-weight: bold; font-size: 16px; }
+          .terminal .content { color: #00FF00; font-size: 18px; line-height: 1.8; }
+          .terminal p { margin: 8px 0; }
+          .loading { color: #FFD700; }
+          .success { color: #00FF00; font-weight: bold; }
+          .keyword { color: #FF1493; font-weight: bold; font-size: 20px; }
+
+          /* Page 2: ChatGPT */
+          .chat-container { width: 90%; max-width: 1200px; padding: 60px; text-align: center; }
+          .chat-title { color: #00FF00; font-size: 48px; margin-bottom: 30px; text-shadow: 0 0 20px rgba(0,255,0,0.6); }
+          .chat-content { background: rgba(0,0,0,0.5); padding: 40px; border-radius: 15px; }
+          .pm-bubble { background: #404040; color: #FFFFFF; padding: 20px; border-radius: 15px; margin: 20px 0; text-align: left; max-width: 600px; margin-left: auto; }
+          .ai-response { background: rgba(0,51,0,0.5); color: #00FF00; padding: 20px; border: 2px solid #00FF00; border-radius: 15px; margin: 20px auto; max-width: 600px; text-align: left; }
+
+          /* Page 3: Deploy Success */
+          .deploy-container { text-align: center; padding: 60px; }
+          .checkmark { font-size: 120px; color: #00FF00; margin-bottom: 20px; animation: pulse 1.5s infinite; text-shadow: 0 0 30px rgba(0,255,0,0.8); }
+          @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+          .deploy-title { color: #00FF00; font-size: 72px; margin: 20px 0; text-shadow: 0 0 20px rgba(0,255,0,0.6); }
+          .deploy-subtitle { color: #FF1493; font-size: 48px; margin: 20px 0; text-shadow: 0 0 15px rgba(255,20,147,0.6); }
+          .keywords { display: flex; gap: 30px; justify-content: center; flex-wrap: wrap; margin-top: 40px; }
+          .keyword-badge { background: rgba(255,20,147,0.3); color: #FF1493; padding: 12px 24px; border-radius: 30px; border: 2px solid #FF1493; font-weight: bold; }
+
+          /* Page 4: Candidate #2 */
+          .candidate-badge { font-size: 180px; color: #FF1493; font-weight: bold; text-shadow: 0 0 40px rgba(255,20,147,0.8); animation: candidate-pulse 2s infinite; }
+          @keyframes candidate-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+          .candidate-name { color: #00FF00; font-size: 64px; margin: 20px 0; text-shadow: 0 0 20px rgba(0,255,0,0.6); }
+          .candidate-tagline { color: #00FF00; font-size: 40px; margin: 20px 0; font-weight: bold; text-shadow: 0 0 15px rgba(0,255,0,0.5); }
+          .features { display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; margin-top: 40px; }
+          .feature-box { background: linear-gradient(135deg, #FF1493, #FF69B4); color: #FFFFFF; padding: 20px 30px; border-radius: 15px; font-size: 24px; font-weight: bold; box-shadow: 0 0 20px rgba(255,20,147,0.4); }
+
+          /* Transition Pages */
+          .status { color: #00FF00; font-size: 48px; text-shadow: 0 0 15px rgba(0,255,0,0.6); animation: blink 1s infinite; }
+          @keyframes blink { 0%, 49%, 100% { opacity: 1; } 50%, 99% { opacity: 0.5; } }
+          .progress-bar { width: 400px; height: 30px; border: 2px solid #00FF00; border-radius: 15px; overflow: hidden; background: #1a1a1a; margin: 20px auto; }
+          .progress { height: 100%; background: linear-gradient(90deg, #00FF00, #00AA00); width: 70%; animation: load 2s infinite; }
+          @keyframes load { 0% { width: 0%; } 50% { width: 70%; } 100% { width: 100%; } }
+          .loading-text { color: #00FF00; font-size: 24px; margin-top: 20px; text-shadow: 0 0 10px rgba(0,255,0,0.5); }
+
+          .play-icon { font-size: 100px; color: #00FF00; margin-bottom: 20px; animation: spin 3s linear infinite; text-shadow: 0 0 20px rgba(0,255,0,0.6); }
+          @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+          .dots { margin-top: 20px; display: flex; justify-content: center; gap: 10px; }
+          .dot { width: 15px; height: 15px; border-radius: 50%; background: #00FF00; animation: dot-blink 1.4s infinite; box-shadow: 0 0 10px rgba(0,255,0,0.6); }
+          .dot:nth-child(2) { animation-delay: 0.2s; }
+          .dot:nth-child(3) { animation-delay: 0.4s; }
+          @keyframes dot-blink { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 1; } }
+
+          .ending-message { color: #FF1493; font-size: 32px; margin: 20px 0; font-weight: bold; text-shadow: 0 0 15px rgba(255,20,147,0.6); }
+          .footer-text { color: #00FF00; font-size: 20px; margin-top: 40px; text-shadow: 0 0 10px rgba(0,255,0,0.5); }
+          .footer-text span { display: inline-block; margin: 0 10px; }
+        </style>
   </head>
-<body>
-    <div id="app">
-          <iframe id="content-frame" src="pages/page1.html" frameborder="0"></iframe>iframe>
-    </div>div>
-    <script src="script.js"></script>
-</body>
+  <body>
+      <div id="app">
+            <!-- Page 1: Terminal -->
+            <div class="page active" data-page="1">
+                    <div class="terminal" style="width: 90%; max-width: 900px;">
+                              <div class="header">
+                                          <span class="user">root@engineering:~#</span>span>
+                              </div>div>
+                              <div class="content">
+                                          <p>./run_election_campaign.sh --candidate=2 --objective=AI_ADOPTION --target=PM_HARMONY</p>
+                                        <p class="loading">▓▓▓▓▓▓▓▓░░░░░░░░░░░░░ 35%</p>
+                                        <p>&nbsp;</p>
+                                        <p><span class="success">✓ Loading core values...</span>span></p>
+                                        <p><span class="keyword">推廣AI，跟PM好好相處</span>span></p>
+                              </div>div>
+                    </div>div>
+            </div>div>
+          
+          <!-- Page 2: ChatGPT -->
+          <div class="page" data-page="2">
+                <div class="chat-container">
+                        <div class="chat-title">AI 翻譯機 - PM 需求轉換</div>div>
+                        <div class="chat-content">
+                                  <div class="pm-bubble">這個按鈕可不可以有一種... 被撫摸的感覺？</div>div>
+                                  <div style="color: #00FF00; font-size: 24px; margin: 20px 0;">翻譯中...</div>div>
+                                  <div class="ai-response">CSS: border-radius: 50%; box-shadow: 0 10px 30px rgba(0,0,0,0.3);</div>div>
+                        </div>div>
+                </div>div>
+          </div>div>
+          
+          <!-- Page 3: Deploy Success -->
+          <div class="page" data-page="3">
+                <div class="deploy-container">
+                        <div class="checkmark">✓</div>div>
+                        <h1 class="deploy-title">Deploy Success</h1>h1>
+                        <p class="deploy-subtitle">Peace & Love</p>
+                        <div class="keywords">
+                                  <span class="keyword-badge">2號候選人</span>span>
+                                  <span class="keyword-badge">推廣AI</span>span>
+                                  <span class="keyword-badge">PM友好</span>span>
+                        </div>div>
+                </div>div>
+          </div>div>
+          
+          <!-- Page 4: Candidate #2 -->
+          <div class="page" data-page="4">
+                <div style="text-align: center;">
+                        <div class="candidate-badge">2</div>div>
+                        <h1 class="candidate-name">Candidate #2</h1>h1>
+                        <p class="candidate-tagline">AI友愛大聯盟</p>
+                        <div class="features">
+                                  <div class="feature-box">推廣AI</div>div>
+                                  <div class="feature-box">友善PM</div>div>
+                                  <div class="feature-box">雙贏策略</div>div>
+                        </div>div>
+                </div>div>
+          </div>div>
+          
+          <!-- Page 5: System Init -->
+          <div class="page" data-page="5">
+                <div style="text-align: center;">
+                        <div class="status">● System Initializing...</div>div>
+                        <div class="progress-bar"><div class="progress"></div>div></div>div>
+                        <p class="loading-text">Loading Election Campaign</p>
+                </div>div>
+          </div>div>
+          
+          <!-- Page 6: PM Translation Active -->
+          <div class="page" data-page="6">
+                <div style="text-align: center;">
+                        <div class="play-icon">⟳</div>div>
+                        <h1 style="color: #00FF00; font-size: 56px; margin: 20px 0; text-shadow: 0 0 20px rgba(0,255,0,0.6);">PM Request Translation</h1>h1>
+                        <p style="color: #00FF00; font-size: 32px; margin: 20px 0; text-shadow: 0 0 15px rgba(0,255,0,0.5);">Active...</p>
+                        <div class="dots">
+                                  <span class="dot"></span>span>
+                                  <span class="dot"></span>span>
+                                  <span class="dot"></span>span>
+                        </div>div>
+                </div>div>
+          </div>div>
+          
+          <!-- Page 7: Ending -->
+          <div class="page" data-page="7">
+                <div style="text-align: center;">
+                        <div class="checkmark">✓</div>div>
+                        <h1 class="deploy-title">Deploy Success!</h1>h1>
+                        <p class="ending-message">投票完成 - 感謝各位支持！</p>
+                        <div class="footer-text">
+                                  <span>推廣AI</span>
+                                  <span>•</span>
+                                  <span>友善PM</span>
+                                  <span>•</span>
+                                  <span>2號候選人</span>
+                        </div>div>
+                </div>div>
+          </div>div>
+      </div>div>
+    
+    <script>
+          let currentPage = 1;
+          const totalPages = 7;
+
+          function showPage(pageNum) {
+                  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                  const page = document.querySelector(`[data-page="${pageNum}"]`);
+                  if (page) page.classList.add('active');
+          }
+
+          function nextPage() {
+                  currentPage = currentPage < totalPages ? currentPage + 1 : 1;
+                  showPage(currentPage);
+          }
+
+          function prevPage() {
+                  currentPage = currentPage > 1 ? currentPage - 1 : totalPages;
+                  showPage(currentPage);
+          }
+
+          // Keyboard navigation
+          document.addEventListener('keydown', (e) => {
+                  if (e.key === 'ArrowRight') nextPage();
+                  if (e.key === 'ArrowLeft') prevPage();
+          });
+
+          // Mouse navigation
+          document.addEventListener('click', (e) => {
+                  nextPage();
+          });
+
+          document.addEventListener('contextmenu', (e) => {
+                  e.preventDefault();
+                  prevPage();
+          });
+    </script>
+  </body>
 </html>html>
-</body></title>
+    </script></span></span></p></p>
+  </body>
+    </style></title>
   </head>
